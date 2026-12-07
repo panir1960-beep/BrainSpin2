@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BrainSpin (Copy)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#130a2b;--panel:#241256;--ink:#f6f0ff;--mut:#b9a9e6;--mag:#ff3ea5;--cy:#2ef2ff;--yel:#ffd93b;--lime:#a6ff3c;--card:#fff8e8;--cardink:#25104f;--grid:rgba(255,255,255,.05);--btnink:#1a0b3d}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light;--bg:#efe9ff;--panel:#fff;--ink:#1c0f3f;--mut:#5b4a8c;--mag:#e0187f;--cy:#0a8fa6;--yel:#c98a00;--lime:#4a9d00;--card:#fff;--cardink:#25104f;--grid:rgba(60,20,140,.07);--btnink:#fff}}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 "Space Grotesk",system-ui,sans-serif}
+body{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+h1{font:400 clamp(2.6rem,12vw,5rem)/1 Bungee,Impact,sans-serif;margin:8px 0 0;text-align:center;color:var(--cy);text-shadow:3px 3px 0 var(--mag),6px 6px 0 var(--yel);letter-spacing:.02em}
+.by{text-align:center;color:var(--mut);margin:16px 0 0;font-size:.9rem}
+.tag{text-align:center;color:var(--mut);margin:6px 0 16px;font-weight:700}
+.hud{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
+.hud div{background:var(--panel);border:2px solid var(--mag);border-radius:14px;padding:6px 4px;text-align:center;min-width:0}
+.hud b{display:block;font:400 clamp(1.1rem,5vw,1.7rem)/1.1 Bungee,sans-serif;color:var(--yel)}
+.hud span{font-size:.72rem;color:var(--mut)}
+#tm{border-color:var(--cy)}#tm b{color:var(--cy)}
+#tm.mid b{color:var(--yel)}#tm.low b{color:var(--mag)}#tm.low.fl{animation:fl .5s steps(2) infinite}
+@keyframes fl{50%{opacity:.25}}
+#hg{display:inline-block;animation:hg 2s steps(1) infinite}
+.run #hg{animation-play-state:running}
+@keyframes hg{0%{transform:rotate(0)}50%{transform:rotate(180deg)}}
+#banner{min-height:2.6em;text-align:center;font:400 clamp(1.1rem,4.5vw,1.6rem)/1.3 Bungee,sans-serif;color:var(--lime);display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+#banner.mem{color:var(--yel);animation:pul .8s ease-in-out infinite}
+@keyframes pul{50%{transform:scale(1.08)}}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,2vw,12px);perspective:900px;position:relative;opacity:.55;transition:opacity .4s}
+#grid.on{opacity:1}
+.card{all:unset;display:block;aspect-ratio:1;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:16px}
+.card:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.in{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s}
+.up .in{transform:rotateY(180deg)}
+.f{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.35),0 0 18px rgba(255,62,165,.25)}
+.bk{background:linear-gradient(135deg,var(--mag),#7b2cff 60%,var(--cy));font:400 clamp(1.6rem,8vw,3rem) Bungee,sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.fr{transform:rotateY(180deg);background:var(--card);color:var(--cardink);font-size:clamp(1.9rem,9.5vw,3.6rem);line-height:1;font-weight:700}
+.fr small{font:700 clamp(.5rem,2.2vw,.75rem)/1.1 "Space Grotesk",sans-serif;margin-top:3px;text-align:center}
+.done .fr{box-shadow:0 0 0 4px var(--lime),0 0 24px var(--lime)}
+.done{pointer-events:none}
+.spin .card .in{animation:sp 3s cubic-bezier(.4,.1,.3,1) both;animation-delay:calc(var(--i)*40ms)}
+@keyframes sp{0%{transform:rotate(0) scale(1)}30%{transform:rotate(540deg) scale(.7)}60%{transform:rotate(1080deg) scale(1.1)}100%{transform:rotate(1440deg) scale(1)}}
+.bits{position:absolute;pointer-events:none;font-size:1.2rem;animation:bit .9s ease-out forwards;z-index:5}
+@keyframes bit{to{transform:translate(var(--dx),var(--dy)) rotate(360deg);opacity:0}}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 10px}
+button.b{font:400 1rem Bungee,sans-serif;border:0;border-radius:14px;padding:13px 18px;color:var(--btnink);background:var(--yel);box-shadow:0 5px 0 rgba(0,0,0,.4);cursor:pointer;min-height:48px}
+button.b:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+button.b:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+button.b:disabled{opacity:.4;cursor:not-allowed}
+.b.sp{background:var(--mag);color:#fff;font-size:1.3rem;padding:14px 30px}.b.st{background:var(--lime)}.b.al{background:var(--cy)}.b.gh{background:var(--panel);color:var(--ink);border:2px solid var(--mut)}
+.cats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.chip{font:700 .85rem "Space Grotesk",sans-serif;border:2px solid var(--mut);background:transparent;color:var(--ink);border-radius:99px;padding:6px 12px;cursor:pointer}
+.chip.sel{background:var(--cy);border-color:var(--cy);color:#130a2b}
+.chip:disabled{opacity:.4}
+details{background:var(--panel);border-radius:14px;padding:10px 16px;margin-top:14px;color:var(--mut)}
+summary{cursor:pointer;color:var(--ink);font-weight:700}
+details p{margin:8px 0}
+#ov{position:fixed;inset:0;background:rgba(10,4,30,.82);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20;overflow:auto}
+#ov[hidden]{display:none}
+.md{background:var(--panel);border:3px solid var(--cy);border-radius:20px;padding:22px;max-width:520px;width:100%;text-align:center;max-height:92vh;overflow:auto}
+.md h2{font:400 1.7rem Bungee,sans-serif;margin:0 0 8px;color:var(--yel)}
+.md .big{font:400 3rem Bungee,sans-serif;color:var(--lime);margin:4px 0}
+.md p{margin:6px 0}.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.md input{font:700 1.1rem "Space Grotesk",sans-serif;padding:12px;border-radius:12px;border:2px solid var(--cy);width:100%;background:var(--bg);color:var(--ink)}
+.err{color:var(--mag);font-weight:700;min-height:1.4em}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{padding:6px 5px;border-bottom:1px solid rgba(150,130,220,.3);text-align:left;white-space:nowrap}th{color:var(--cy)}
+@media (prefers-reduced-motion:reduce){.in{transition-duration:.01s}.spin .card .in{animation-duration:1s}#banner.mem,#hg{animation:none}}
+body{background-image:radial-gradient(circle at 12% 8%,rgba(255,62,165,.55),transparent 38%),radial-gradient(circle at 90% 14%,rgba(46,242,255,.45),transparent 36%),radial-gradient(circle at 80% 92%,rgba(255,217,59,.4),transparent 40%),radial-gradient(circle at 8% 88%,rgba(140,80,255,.5),transparent 42%),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:140% 140%,140% 140%,140% 140%,140% 140%,32px 32px,32px 32px;background-attachment:fixed;animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{background-position:100% 60%,0 40%,30% 100%,70% 0,0 0,0 0}}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;background-image:radial-gradient(circle,#ffd93b 2.5px,transparent 3.5px),radial-gradient(circle,#2ef2ff 2px,transparent 3px),radial-gradient(circle,#ff3ea5 3px,transparent 4px),radial-gradient(circle,#a6ff3c 2px,transparent 3px);background-size:210px 210px,170px 170px,260px 260px,140px 140px;background-position:20px 40px,90px 120px,160px 10px,50px 100px}
+main{position:relative;z-index:1}
+h1{background:linear-gradient(90deg,#ff3ea5,#ffd93b,#a6ff3c,#2ef2ff,#a66bff,#ff3ea5);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(4px 4px 0 rgba(20,5,60,.55));animation:rb 6s linear infinite}
+@keyframes rb{to{background-position:300% 0}}
+.by{color:var(--ink);font-weight:700;opacity:.85}
+.tag{color:var(--yel);font-size:1.05rem}
+.hud div:nth-child(1){border-color:var(--mag);background:linear-gradient(160deg,var(--panel),rgba(255,62,165,.35))}
+.hud div:nth-child(2){border-color:var(--lime);background:linear-gradient(160deg,var(--panel),rgba(166,255,60,.28))}.hud div:nth-child(2) b{color:var(--lime)}
+.hud div:nth-child(3){border-color:#ff8a3c;background:linear-gradient(160deg,var(--panel),rgba(255,138,60,.32))}.hud div:nth-child(3) b{color:#ff8a3c}
+.hud div:nth-child(4){border-color:#b07bff;background:linear-gradient(160deg,var(--panel),rgba(160,100,255,.38))}.hud div:nth-child(4) b{color:#c9a4ff}
+#tm{background:linear-gradient(160deg,var(--panel),rgba(46,242,255,.32))}
+.card:nth-child(8n+1){--c1:#ff3ea5;--c2:#ff9a3c}.card:nth-child(8n+2){--c1:#2ef2ff;--c2:#3a6bff}.card:nth-child(8n+3){--c1:#a6ff3c;--c2:#12c9a0}.card:nth-child(8n+4){--c1:#ffd93b;--c2:#ff7a1a}
+.card:nth-child(8n+5){--c1:#a66bff;--c2:#ff3ea5}.card:nth-child(8n+6){--c1:#ff6a3c;--c2:#ff2d6f}.card:nth-child(8n+7){--c1:#3a8bff;--c2:#a66bff}.card:nth-child(8n+8){--c1:#12e0c0;--c2:#a6ff3c}
+.bk{background:linear-gradient(135deg,var(--c1,#ff3ea5),var(--c2,#7b2cff));box-shadow:0 5px 0 rgba(0,0,0,.35),0 0 20px var(--c1,#ff3ea5);color:#fff}
+.fr{background:linear-gradient(160deg,#fff,var(--card) 55%,color-mix(in srgb,var(--c1,#ff3ea5) 28%,#fff));border:5px solid var(--c1,#ff3ea5)}
+.card:not(.up):hover .in{transform:translateY(-6px) rotate(-3deg) scale(1.05)}
+.done .fr{box-shadow:0 0 0 4px var(--lime),0 0 28px var(--lime);animation:wob .5s}
+@keyframes wob{30%{transform:rotateY(180deg) scale(1.12)}}
+#banner{text-shadow:0 2px 0 rgba(0,0,0,.35)}
+button.b{transition:transform .12s,filter .12s}
+button.b:hover:not(:disabled){transform:translateY(-3px) rotate(-1deg);filter:brightness(1.1) saturate(1.2)}
+.b.sp{background:linear-gradient(135deg,#ff3ea5,#ff9a3c);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.b.sp:not(:disabled){animation:pop 1.6s ease-in-out infinite}
+@keyframes pop{50%{transform:scale(1.07)}}
+.b.st{background:linear-gradient(135deg,#a6ff3c,#12e0c0);color:#0d2a1f}
+.b.al{background:linear-gradient(135deg,#2ef2ff,#a66bff);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.b.gh{background:linear-gradient(135deg,rgba(255,217,59,.25),rgba(255,62,165,.25));border-color:var(--yel)}
+.chip{border-color:hsl(var(--h,300) 95% 62%);background:hsl(var(--h,300) 95% 62%/.18);font-weight:700}
+.chip.sel{background:hsl(var(--h,300) 95% 62%);color:#16072f;box-shadow:0 0 14px hsl(var(--h,300) 95% 62%)}
+details{border:2px solid var(--cy);background:linear-gradient(160deg,var(--panel),rgba(140,80,255,.3))}
+.md{border:4px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,#ff3ea5,#ffd93b,#a6ff3c,#2ef2ff,#a66bff) border-box;box-shadow:0 0 40px rgba(255,62,165,.4)}
+@media (prefers-reduced-motion:reduce){body,h1,.b.sp:not(:disabled){animation:none}}
+/* flat, solid palette */
+:root{--bg:#1b1160;--panel:#2c1d8f;--ink:#fff;--mut:#d6ccff;--mag:#ff4f8b;--cy:#19e0d0;--yel:#ffd400;--lime:#7bf04a;--card:#fffaf0;--cardink:#1b1160;--btnink:#1b1160}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#fff2d6;--panel:#fff;--ink:#1b1160;--mut:#4a3c9a;--mag:#ee2a6c;--cy:#0cb3a5;--yel:#f2b500;--lime:#3fb81f;--card:#fff;--cardink:#1b1160;--btnink:#1b1160}}
+body{background:var(--bg);background-image:none;animation:none}
+body::after{display:none}
+h1{background:none;-webkit-background-clip:initial;background-clip:initial;-webkit-text-fill-color:currentColor;color:var(--yel);filter:none;animation:none;text-shadow:4px 4px 0 rgba(0,0,0,.35)}
+h1 span:nth-child(1){color:var(--mag)}h1 span:nth-child(2){color:var(--yel)}h1 span:nth-child(3){color:var(--lime)}h1 span:nth-child(4){color:var(--cy)}h1 span:nth-child(5){color:#ff7a00}h1 span:nth-child(6){color:#8f5bff}h1 span:nth-child(7){color:var(--mag)}h1 span:nth-child(8){color:var(--yel)}h1 span:nth-child(9){color:var(--lime)}
+.tag,.by{color:var(--ink)}
+.hud div{border:0;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.hud b,.hud span{color:#1b1160!important}
+.hud div:nth-child(1){background:#ff5c93}.hud div:nth-child(2){background:#7bf04a}.hud div:nth-child(3){background:#ff9a2e}.hud div:nth-child(4){background:#b79bff}#tm{background:#3be8da}
+#tm.mid{background:#ffd400}#tm.low{background:#ff4f4f}#tm.low b,#tm.low span{color:#fff!important}
+.card:nth-child(8n+1){--c1:#ff4f8b}.card:nth-child(8n+2){--c1:#2ea7ff}.card:nth-child(8n+3){--c1:#7bf04a}.card:nth-child(8n+4){--c1:#ffb800}
+.card:nth-child(8n+5){--c1:#8f5bff}.card:nth-child(8n+6){--c1:#ff6a3c}.card:nth-child(8n+7){--c1:#19c7b8}.card:nth-child(8n+8){--c1:#ff4fd8}
+.bk{background:var(--c1,#ff4f8b);box-shadow:0 5px 0 rgba(0,0,0,.35);color:#fff}
+.fr{background:var(--card);border:6px solid var(--c1,#ff4f8b)}
+.done .fr{box-shadow:0 0 0 4px var(--lime)}
+button.b,.b.al,.b.st,.b.gh{background:var(--yel);color:#1b1160;text-shadow:none;border:0}
+.b.sp{background:#ff4f8b;color:#fff}.b.st{background:#7bf04a}.b.al{background:#19e0d0}.b.gh{background:#ffd400}
+.chip{background:var(--panel);border-color:hsl(var(--h,300) 95% 62%);color:var(--ink)}
+.chip.sel{background:hsl(var(--h,300) 95% 62%);color:#1b1160;box-shadow:none}
+details{background:var(--panel);border:3px solid var(--cy)}
+.md{border:4px solid var(--yel);background:var(--panel);box-shadow:none}
+</style></head><body>
+<main>
+<h1><span>B</span><span>R</span><span>A</span><span>I</span><span>N</span><span>S</span><span>P</span><span>I</span><span>N</span></h1>
+<p class="by">Built by Panir Rajamany using Claude AI</p>
+<p class="tag">Spin Your Brain. Test Your Memory!</p>
+<section class="hud" aria-live="polite">
+<div><b id="sc">0</b><span>Score</span></div>
+<div><b id="pr">0/8</b><span>Pairs</span></div>
+<div><b id="ms">0</b><span>Misses</span></div>
+<div><b id="lf">8</b><span>Left</span></div>
+<div id="tm"><b><span id="hg" style="font-size:1em;color:inherit">⏳</span> <span id="tv" style="font-size:1em;color:inherit">120</span></b><span>Seconds</span></div>
+</section>
+<div id="banner">Pick a category, then press SPIN</div>
+<div id="grid" role="group" aria-label="Memory cards"></div>
+<div class="ctl">
+<button class="b sp" id="bSpin">SPIN</button>
+<button class="b st" id="bStart" disabled>START CHALLENGE</button>
+</div>
+<div class="ctl">
+<button class="b al" id="bNew">NEW GAME</button>
+<button class="b gh" id="bHof">HALL OF FAME</button>
+<button class="b gh" id="bSnd" aria-pressed="true">SOUND ON</button>
+</div>
+<div class="cats" id="cats" role="group" aria-label="Symbol category"></div>
+<details open><summary>How to play</summary>
+<p>1. Press SPIN. The 16 cards whirl, then reveal 8 pairs for 8 seconds. Memorise where each twin sits.</p>
+<p>2. Press START CHALLENGE. You have 120 seconds to turn over two cards at a time and find every pair.</p>
+<p>3. Score per pair: 10 points for a first-try match, then 8, 6, 4, 2, and 0 from the sixth attempt. The maximum is 80.</p>
+</details>
+</main>
+<div id="ov" hidden></div>
+<script>
+/* ---------- SYMBOL LIBRARY ---------- */
+const LIB={
+sports:['Sports','⚽ 🏀 🏈 ⚾ 🎾 🏏 🏑 🏒 ⛳ 🥊 🏊 🚴 🏆 🥇 🏅 🏐 🏓 🏸 🥋 🎱 🏹 🎿'],
+people:['Famous minds','🧠|Einstein 🍎|Newton 💡|Edison 🧪|Curie ⚡|Tesla 🌕|Armstrong 🎹|Mozart 🎼|Beethoven 🎨|Da_Vinci 🎭|Shakespeare 🔭|Galileo 🐢|Darwin 🧭|Columbus 🦋|Ali 🌈|Mandela 💻|Turing 👟|Pelé 🏃|Bolt 🎤|Elvis 🎸|Hendrix'],
+keys:['Keyboard','@ # $ % & * + = ? ! ← → ↑ ↓ ± ÷ × √ ∞ π ≠ ≤ ≥ § ~ ^ ¶ ©'],
+objects:['Objects','🔑 👓 ⌚ 📖 📝 ☕ 📷 🌂 🔦 🔔 🎒 🧳 👜 📞 🔒 🧲 ⏰ 🚪 💍 👑 🎁 🧸 📌 🔨'],
+transport:['Transport','🚗 🚌 🛵 🚁 🚢 🚂 🚲 🚀 🚕 🚓 🚒 🚑 🚜 🛶 🚤 🚠 🛴 🚎 🚛 🛸 🛫'],
+food:['Food','🍕 🍔 🍟 🌭 🍦 🍰 🍩 🍪 🍌 🍇 🍉 🍓 🍒 🥑 🌽 🥕 🍞 🧀 🍣 🍜 🥐 🍿 🍫 🥤 🍷'],
+animals:['Animals','🐱 🐶 🐘 🦁 🐦 🐟 🐼 🐵 🐸 🐊 🐧 🦒 🦓 🐻 🐯 🐮 🐷 🐰 🦊 🐙 🐝 🦉 🐬 🦈 🐴 🐍 🦀'],
+science:['Science','🤖 🔬 🪐 📡 🧬 🔋 🌌 🌋 🌊 🧯 💾 📟 🔌 📊 🧮 💊 🩺 🦠 🌪 🌞 🌙'],
+music:['Music & fun','🥁 🎤 🎧 🎵 🎬 🎺 🎻 🎷 🎮 📻 🎪 🎰 🎯 🎲 🎳 🎠'],
+misc:['Miscellaneous','🏁 🚩 😎 🤩 😂 🥳 😱 🤯 🔺 🔷 ⭐ 💜 💎 🏰 🏠 🏭 🗼 🗽 ⛺ 🔧 🎈 🎃 🎄 ⛄ 🗿']};
+const seen=new Set(),CAT={};let ALL=[];
+for(const k in LIB){CAT[k]=LIB[k][1].split(' ').map(s=>{const[e,n]=s.split('|');return{e,n:n&&n.replace('_',' '),k}}).filter(o=>!seen.has(o.e)&&seen.add(o.e));ALL=ALL.concat(CAT[k])}
+/* ---------- AUDIO ---------- */
+let AC,bus,muted=false;
+function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();nb()}if(AC.state==='suspended')AC.resume();return AC}
+function nb(){bus=AC.createGain();bus.gain.value=muted?0:.5;bus.connect(AC.destination)}
+function stopAll(){if(!AC)return;bus.disconnect();nb()}
+function osc(type,f,t,d,v,f2){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(bus);o.start(t);o.stop(t+d+.05)}
+const hz=n=>392*Math.pow(2,n/12);
+const SND={
+chase(){ac();const t=AC.currentTime,P=[0,3,7,12,7,3,0,-5,0,3,7,12,15,12,10,7,3,7,10,7,0],s=.14;
+ P.forEach((n,i)=>{osc('square',hz(n),t+i*s,.11,.1);if(i%2==0)osc('triangle',hz(n-12),t+i*s,.13,.2);if(i%2==1)osc('sine',1500+(i%4)*200,t+i*s,.04,.08)});
+ osc('sawtooth',200,t+2.9,.1,.08,900)},
+clap(){ac();const t=AC.currentTime,len=1.5,b=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate),d=b.getChannelData(0);
+ for(let k=0;k<110;k++){const st=Math.floor(Math.random()*AC.sampleRate*1.3*Math.random()**.6),n=AC.sampleRate*.025;for(let i=0;i<n&&st+i<d.length;i++)d[st+i]+=(Math.random()*2-1)*Math.exp(-i/(n/4))*.6}
+ const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=2200;f.Q.value=.6;g.gain.setValueAtTime(1.3,t);g.gain.linearRampToValueAtTime(0,t+len);s.connect(f);f.connect(g);g.connect(bus);s.start(t);
+ [523,659,784,1047].forEach((f,i)=>osc('triangle',f,t+i*.08,.25,.18))},
+bad(){ac();const t=AC.currentTime;osc('sine',380,t,.35,.3,110);osc('square',140,t,.2,.08,90)},
+win(){ac();const t=AC.currentTime;[[523,0,.15],[523,.16,.15],[523,.32,.15],[659,.5,.3],[784,.85,.2],[659,1.1,.15],[784,1.3,.2],[1047,1.55,.9]].forEach(([f,d,l])=>{osc('sawtooth',f,t+d,l+.1,.14);osc('square',f/2,t+d,l+.1,.07)});SND.clap()},
+over(){ac();const t=AC.currentTime;[392,349,311,262].forEach((f,i)=>osc('sawtooth',f,t+i*.28,.3,.16,f*.94));osc('sine',110,t+1.2,.7,.3,55)}};
+/* ---------- STATE ---------- */
+const $=id=>document.getElementById(id),pts=[10,8,6,4,2,0],DUR=120,KEY='brainspin_hof';
+let S,cat='mix',timers=[],tick=null;
+function fresh(){S={ph:'idle',deck:[],score:0,pairs:0,miss:0,per:{},first:null,lock:false,t0:0,took:0}}
+function clr(){timers.forEach(clearTimeout);timers=[];clearInterval(tick);tick=null}
+function later(f,ms){timers.push(setTimeout(f,ms))}
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function deal(){const pool=cat==='mix'?ALL:CAT[cat],pick=shuf(pool).slice(0,8);S.deck=shuf(pick.concat(pick)).map(o=>({...o}))}
+function cards(){return[...$('grid').children]}
+function build(faces){$('grid').innerHTML=Array.from({length:16},(_,i)=>{const o=S.deck[i];return`<button class="card" style="--i:${i}" data-i="${i}" aria-label="Card ${i+1}"><span class="in"><span class="f bk">?</span><span class="f fr">${o?o.e+(o.n?`<small>${o.n}</small>`:''):''}</span></span></button>`}).join('')}
+function hud(){$('sc').textContent=S.score;$('pr').textContent=S.pairs+'/8';$('ms').textContent=S.miss;$('lf').textContent=8-S.pairs}
+function say(t,c){const b=$('banner');b.textContent=t;b.className=c||''}
+function tmShow(sec){$('tv').textContent=Math.ceil(sec);const e=$('tm');e.className=sec<=10?'low'+(Math.ceil(sec)%1==0?' fl':''):sec<=40?'mid':'';e.classList.toggle('run',S.ph==='play')}
+function btns(){const p=S.ph;$('bSpin').disabled=p!=='idle';$('bStart').disabled=p!=='ready';document.querySelectorAll('.chip').forEach(c=>c.disabled=p!=='idle'&&p!=='end')}
+function reset(){clr();stopAll();fresh();S.deck=[];build();$('grid').classList.remove('on');hud();tmShow(DUR);say('Pick a category, then press SPIN');btns();$('ov').hidden=true}
+/* ---------- GAME FLOW ---------- */
+function spin(){if(S.ph!=='idle')return;ac();deal();build();S.ph='spin';btns();const g=$('grid');g.classList.add('on','spin');say('Spinning...');SND.chase();
+ later(()=>{g.classList.remove('spin');stopAll();cards().forEach(c=>c.classList.add('up'));S.ph='show';let n=8;say('MEMORISE! '+n,'mem');
+  tick=setInterval(()=>{n--;if(n>0)say('MEMORISE! '+n,'mem')},1000);
+  later(()=>{clearInterval(tick);cards().forEach(c=>c.classList.remove('up'));S.ph='ready';say('Cards hidden. Press START CHALLENGE!');btns()},8000)},3000)}
+function start(){if(S.ph!=='ready')return;ac();S.ph='play';S.t0=Date.now();S.lock=false;btns();say('Find the pairs!');tmShow(DUR);
+ tick=setInterval(()=>{const l=Math.max(0,DUR-(Date.now()-S.t0)/1000);tmShow(l);if(l<=0)end(false)},200)}
+function pick(i){if(S.ph!=='play'||S.lock)return;const cs=cards(),c=cs[i];if(c.classList.contains('up')||c.classList.contains('done'))return;ac();c.classList.add('up');
+ if(S.first===null){S.first=i;return}
+ const a=S.first,b=i;S.first=null;const A=S.deck[a],B=S.deck[b];
+ if(A.e===B.e){const p=pts[Math.min(S.per[A.e]||0,5)];S.score+=p;S.pairs++;[a,b].forEach(x=>cs[x].classList.add('done'));SND.clap();burst(cs[a],10);burst(cs[b],10);say('+'+p+' points!');hud();if(S.pairs===8)end(true)}
+ else{S.miss++;S.per[A.e]=(S.per[A.e]||0)+1;S.per[B.e]=(S.per[B.e]||0)+1;S.lock=true;SND.bad();hud();
+  later(()=>{if(S.ph!=='play')return;cs[a].classList.remove('up');cs[b].classList.remove('up');S.lock=false},1000)}}
+function burst(el,n){const g=$('grid'),r=el.getBoundingClientRect(),gr=g.getBoundingClientRect();
+ for(let k=0;k<n;k++){const s=document.createElement('span');s.className='bits';s.textContent=['⭐','✨','🎉','💥'][k%4];s.style.left=(r.left-gr.left+r.width/2)+'px';s.style.top=(r.top-gr.top+r.height/2)+'px';s.style.setProperty('--dx',(Math.random()*240-120)+'px');s.style.setProperty('--dy',(Math.random()*240-140)+'px');g.appendChild(s);setTimeout(()=>s.remove(),950)}}
+function end(win){if(S.ph!=='play')return;clearInterval(tick);S.ph='end';S.took=win?Math.round((Date.now()-S.t0)/100)/10:DUR;$('tm').classList.remove('run','fl');btns();stopAll();
+ if(win){say('WINNER!');SND.win();burst(cards()[7],40)}else{say("TIME'S UP!");SND.over()}
+ later(()=>results(win),win?1800:1200)}
+function rank(s){return s>=70?'Memory Master':s>=55?'Brain Champion':s>=40?'Sharp Thinker':s>=20?'Brain Apprentice':'Keep Practising!'}
+function results(win){modal(`<h2>${win?'WINNER!':"Time's up!"}</h2><div class="big">${S.score}/80</div><p><b>${rank(S.score)}</b></p>
+<p>Pairs matched: ${S.pairs}/8<br>Incorrect attempts: ${S.miss}<br>Time taken: ${S.took.toFixed(1)} s</p>
+<p>Would you like to enter the Hall of Fame?</p><div class="row"><button class="b st" data-a="yes">YES</button><button class="b gh" data-a="no">NO</button></div>`)}
+/* ---------- HALL OF FAME ---------- */
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+function save(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}}
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function hof(){const a=load().sort((x,y)=>y.s-x.s||x.t-y.t).slice(0,20);
+ modal(`<h2>Hall of Fame</h2>`+(a.length?`<div class="tw"><table><tr><th>Rank</th><th>Player</th><th>Points</th><th>Date</th><th>Time</th><th>Took</th></tr>${a.map((r,i)=>{const d=new Date(r.d);return`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td>${r.s}</td><td>${d.toLocaleDateString()}</td><td>${d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</td><td>${r.t}s</td></tr>`}).join('')}</table></div>`:'<p>No scores yet. Be the first champion!</p>')+
+ `<div class="row"><button class="b al" data-a="back">BACK TO GAME</button>${a.length?'<button class="b gh" data-a="clear">CLEAR HALL OF FAME</button>':''}</div>`)}
+/* ---------- MODAL ---------- */
+function modal(h){$('ov').innerHTML=`<div class="md" role="dialog" aria-modal="true">${h}</div>`;$('ov').hidden=false;const i=$('ov').querySelector('input');if(i)i.focus()}
+const ACT={
+yes(){modal(`<h2>Your name</h2><p>Enter your name for the leaderboard.</p><input id="nm" maxlength="20" placeholder="Player name" autocomplete="off"><div class="err" id="er"></div><div class="row"><button class="b st" data-a="sub">SUBMIT SCORE</button><button class="b gh" data-a="no">CANCEL</button></div>`)},
+sub(){const n=$('nm').value.trim();if(!n){$('er').textContent='Please enter a name.';return}
+ const a=load();a.push({n,s:S.score,t:S.took,d:new Date().toISOString()});a.sort((x,y)=>y.s-x.s||x.t-y.t);if(!save(a.slice(0,100))){$('er').textContent='Could not save scores in this browser.';return}hof()},
+no(){$('ov').hidden=true;reset()},
+back(){$('ov').hidden=true;if(S.ph==='end')reset()},
+clear(){modal(`<h2>Clear scores?</h2><p>This permanently deletes every Hall of Fame entry.</p><div class="row"><button class="b gh" data-a="yclear">YES, CLEAR</button><button class="b al" data-a="hof">KEEP THEM</button></div>`)},
+yclear(){save([]);hof()},hof,
+ynew(){reset()},cancel(){$('ov').hidden=true}};
+$('ov').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a)ACT[a.dataset.a]&&ACT[a.dataset.a]()});
+/* ---------- WIRING ---------- */
+$('grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)pick(+c.dataset.i)});
+$('bSpin').onclick=spin;$('bStart').onclick=start;$('bHof').onclick=hof;
+$('bNew').onclick=()=>{if(['spin','show','play'].includes(S.ph))modal(`<h2>Start over?</h2><p>Your current round will be lost. The Hall of Fame stays safe.</p><div class="row"><button class="b st" data-a="ynew">NEW GAME</button><button class="b gh" data-a="cancel">KEEP PLAYING</button></div>`);else reset()};
+$('bSnd').onclick=()=>{muted=!muted;ac();bus.gain.value=muted?0:.5;$('bSnd').textContent=muted?'SOUND OFF':'SOUND ON';$('bSnd').setAttribute('aria-pressed',!muted)};
+$('cats').innerHTML=[['mix','Mix all']].concat(Object.keys(LIB).map(k=>[k,LIB[k][0]])).map(([k,l],i)=>`<button class="chip${k==='mix'?' sel':''}" style="--h:${(i*34+320)%360}" data-k="${k}">${l}</button>`).join('');
+$('cats').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c||c.disabled)return;cat=c.dataset.k;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x===c));if(S.ph==='end')reset()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&AC&&AC.state==='running')AC.suspend()});
+fresh();build();hud();tmShow(DUR);btns();
+</script></body></html>
